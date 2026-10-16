@@ -1,0 +1,7 @@
+image = "python:3.12-alpine"
+net = true
+cpus = 4
+memory = 4096
+
+[network]
+allow_hosts = ["registry.npmjs.org", "pypi.org"]

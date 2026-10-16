@@ -73,6 +73,17 @@ flowchart LR
 | `demo.py` | Scripted offline tour: all eight behaviors end to end, with a runtime-comparison table for the trilemma. |
 | `selfcheck.py` | Verification suite (isolation, ephemeral cleanup, network policy, GPU gating, pack/restore round-trip, fork independence, elastic memory, CLI subprocess round-trip). |
 | `walkthrough.sh` | The real smolvm CLI session, guarded step by step. |
+| `run_all.sh` | Runs the numbered CLI examples in order and summarizes results; installation is a separate step. |
+| `scripts/_lib.sh` | Shared output helpers and a guard that checks whether smolvm is installed. |
+| `scripts/00_install.sh` | Installs the real smolvm CLI. |
+| `scripts/01_smoke_test.sh` | Starts an ephemeral Alpine machine and checks guest execution. |
+| `scripts/02_create_agentvm.sh` | Creates and starts a persistent Python agent machine. |
+| `scripts/03_gpu_check.sh` | Checks optional GPU modes and reports unsupported hosts. |
+| `scripts/04_network_policy.sh` | Demonstrates disabled networking and host allow-list behavior. |
+| `scripts/05_pack.sh` | Builds a portable machine artifact. |
+| `scripts/06_restore_from_pack.sh` | Restores a named machine from the packed artifact. |
+| `scripts/07_create_from_smolfile.sh` | Creates and starts a machine using the declarative configuration. |
+| `Smolfile` | Python image, CPU/memory settings, and network allow-list for the declarative example. |
 
 How the pieces fit: `cli.py` builds a `MicroVM` from flags (persisting named
 ones through `manager.py`); `machine.py` consults `images.py` for what can
@@ -105,6 +116,18 @@ On a macOS or Linux machine with virtualization support:
 curl -sSL https://smolmachines.com/install.sh | bash
 bash walkthrough.sh
 ```
+
+To run the individual examples instead, install the CLI once and use the
+ordered runner from the repository root:
+
+```bash
+bash scripts/00_install.sh
+bash run_all.sh
+```
+
+The numbered scripts can also be run separately, for example
+`bash scripts/01_smoke_test.sh`. The runner creates named machines and pack
+artifacts; it does not run the installer for you.
 
 The real runtime exposes forking through its runtime/SDK rather than the
 CLI; the simulator surfaces it as `machine fork` so the property is easy to
