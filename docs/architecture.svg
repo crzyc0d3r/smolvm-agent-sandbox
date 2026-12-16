@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1175" height="802" viewBox="0 0 1175 802" role="img" aria-labelledby="title description">
+  <title id="title">SmolVM agent sandbox · Architecture and data flow</title>
+  <desc id="description">cli.py (machine run/create/start/exec/fork, pack create) → manager.py persistence. manager.py persistence → named-machine store (state/*.json). cli.py (machine run/create/start/exec/fork, pack create) → MicroVM (machine.py) — own kernel per VM. gpu.py --gpu | --cuda modes → GPU drivers (Vulkan stack / NVIDIA) (host does the compute). MicroVM (machine.py) — own kernel per VM → independent copy (new kernel, same state) (fork()). MicroVM (machine.py) — own kernel per VM → stub + .smolmachine portable artifact (pack.py). stub + .smolmachine portable artifact → identical machine anywhere (create --from).</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-check" class="glyph"><circle cx="24" cy="24" r="20"/><path d="m14 24 7 7 14-15"/></g>
+    <g id="i-chip" class="glyph"><rect x="9" y="9" width="30" height="30" rx="5"/><path d="M17 17h14v14H17ZM17 3v6m14-6v6m-14 30v6m14-6v6M3 17h6m-6 14h6m30-14h6m-6 14h6"/></g>
+    <g id="i-code" class="glyph"><path d="M14 12 3 24l11 12m20-24 11 12-11 12M29 6 19 42"/></g>
+    <g id="i-db" class="glyph"><ellipse cx="24" cy="10" rx="17" ry="6"/><path d="M7 10v28c0 8 34 8 34 0V10M7 24c0 8 34 8 34 0"/></g>
+    <g id="i-doc" class="glyph"><path d="M10 4h19l9 9v31H10zM28 4v11h10M16 22h15M16 29h15M16 36h9"/></g>
+    <g id="i-graph" class="glyph"><path d="m12 13 13 11-14 12m14-12 11-15M25 24l12 11"/><circle cx="10" cy="11" r="6"/><circle cx="25" cy="24" r="6"/><circle cx="38" cy="8" r="5"/><circle cx="9" cy="38" r="5"/><circle cx="39" cy="37" r="6"/></g>
+    <g id="i-grid" class="glyph"><rect x="5" y="5" width="38" height="38" rx="5"/><path d="M5 17h38M5 30h38M18 5v38m13-38v38"/></g>
+  </defs>
+  <rect x="1" y="1" width="1173" height="800" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <rect class="panel" x="35" y="8" width="559" height="431" rx="17"/>
+    <rect class="panel" x="602" y="281" width="322" height="323.01" rx="17"/>
+    <g class="gray"><path d="M935.23,191.09 C939.59,198.77 943.94,206.55 948,214 969.06,252.66 991.72,297.07 1008.35,330.23" class="edge-bg"/><path d="M935.23,191.09 C939.59,198.77 943.94,206.55 948,214 969.06,252.66 991.72,297.07 1008.35,330.23" class="edge"/><polygon class="arrow" points="1011.49,328.45 1012.87,339.28 1005.04,331.68"/></g>
+    <g class="gray"><path d="M972.89,419.4 C934.2,443.47 883.7,474.89 842.88,500.28" class="edge-bg"/><path d="M972.89,419.4 C934.2,443.47 883.7,474.89 842.88,500.28" class="edge"/><polygon class="arrow" points="844.82,503.32 834.17,505.7 841.01,497.2"/></g>
+    <g class="gray"><path d="M859.93,191.33 C836.23,221.59 803.36,255.46 765,273 734.41,286.99 652.12,273.68 607.9,278.91" class="edge-bg"/><path d="M859.93,191.33 C836.23,221.59 803.36,255.46 765,273 734.41,286.99 652.12,273.68 607.9,278.91" class="edge"/><polygon class="arrow" points="608.66,282.44 597.86,280.86 607.28,275.36"/></g>
+    <g class="violet"><path d="M490.91,168.28 C547.78,212.53 642.63,286.34 703.98,334.08" class="edge-bg"/><path d="M490.91,168.28 C547.78,212.53 642.63,286.34 703.98,334.08" class="edge dash"/><polygon class="arrow" points="706.01,331.09 711.92,340.26 701.58,336.78"/></g>
+    <g class="gray"><path d="M329.64,439 C293.98,459.26 254.39,481.74 220.88,500.77" class="edge-bg"/><path d="M329.64,439 C293.98,459.26 254.39,481.74 220.88,500.77" class="edge"/><polygon class="arrow" points="222.69,503.89 211.96,505.84 219.13,497.62"/></g>
+    <g class="gray"><path d="M434.2,439 C435.51,456.82 436.95,476.37 438.23,493.77" class="edge-bg"/><path d="M434.2,439 C435.51,456.82 436.95,476.37 438.23,493.77" class="edge"/><polygon class="arrow" points="441.81,493.32 438.97,503.86 434.62,493.85"/></g>
+    <g class="gray"><path d="M442,584.4 C442,606.46 442,634.67 442,658.78" class="edge-bg"/><path d="M442,584.4 C442,606.46 442,634.67 442,658.78" class="edge"/><polygon class="arrow" points="445.6,658.55 442,668.85 438.39,658.55"/></g>
+    <rect fill="var(--cluster)" x="692" y="285" width="142" height="34" rx="8"/><text x="763" y="307.6" class="head">host machine</text>
+    <rect fill="var(--cluster)" x="130" y="12" width="369" height="56" rx="8"/><text x="314.5" y="34.6" class="head">MicroVM (machine.py) — own kernel per</text><text x="314.5" y="56.6" class="head">VM</text>
+    <g class="violet"><rect class="node" x="622.5" y="343" width="281" height="76" rx="14"/><circle class="well" cx="653.5" cy="381" r="20"/><use xlink:href="#i-chip" transform="translate(640.3,367.8) scale(.55)"/><text x="784" y="375.5" class="main">GPU drivers</text><text x="784" y="398.5" class="sub">(Vulkan stack / NVIDIA)</text></g>
+    <g class="green"><rect class="node" x="638" y="508.01" width="266" height="76" rx="14"/><circle class="well" cx="669" cy="546.01" r="20"/><use xlink:href="#i-db" transform="translate(655.8,532.81) scale(.55)"/><text x="792" y="540.51" class="main">named-machine store</text><text x="792" y="563.51" class="sub">(state/*.json)</text></g>
+    <g class="blue"><rect class="node" x="746" y="69" width="308" height="122" rx="14"/><circle class="well" cx="777" cy="130" r="20"/><use xlink:href="#i-code" transform="translate(763.8,116.8) scale(.55)"/><text x="921" y="101.5" class="main">cli.py</text><text x="921" y="124.5" class="sub">(machine</text><text x="921" y="147.5" class="sub">run/create/start/exec/fork,</text><text x="921" y="170.5" class="sub">pack create)</text></g>
+    <g class="green"><rect class="node" x="943.5" y="343" width="179" height="76" rx="14"/><circle class="well" cx="974.5" cy="381" r="20"/><use xlink:href="#i-db" transform="translate(961.3,367.8) scale(.55)"/><text x="1054" y="375.5" class="main">manager.py</text><text x="1054" y="398.5" class="sub">persistence</text></g>
+    <g class="blue"><rect class="node" x="55.5" y="96" width="229" height="68" rx="14"/><circle class="well" cx="86.5" cy="130" r="20"/><use xlink:href="#i-doc" transform="translate(73.3,116.8) scale(.55)"/><text x="191" y="136" class="main">private filesystem</text></g>
+    <g class="blue"><rect class="node" x="286" y="343" width="288" height="76" rx="14"/><circle class="well" cx="317" cy="381" r="20"/><use xlink:href="#i-graph" transform="translate(303.8,367.8) scale(.55)"/><text x="451" y="375.5" class="main">network.py</text><text x="451" y="398.5" class="sub">default deny + allow-list</text></g>
+    <g class="violet"><rect class="node" x="312" y="92" width="262" height="76" rx="14"/><circle class="well" cx="343" cy="130" r="20"/><use xlink:href="#i-chip" transform="translate(329.8,116.8) scale(.55)"/><text x="464" y="124.5" class="main">gpu.py</text><text x="464" y="147.5" class="sub">--gpu | --cuda modes</text></g>
+    <g class="green"><rect class="node" x="0" y="508.01" width="286" height="76" rx="14"/><circle class="well" cx="31" cy="546.01" r="20"/><use xlink:href="#i-check" transform="translate(17.8,532.81) scale(.55)"/><text x="164" y="540.51" class="main">independent copy</text><text x="164" y="563.51" class="sub">(new kernel, same state)</text></g>
+    <g class="green"><rect class="node" x="313" y="508.01" width="258" height="76" rx="14"/><circle class="well" cx="344" cy="546.01" r="20"/><use xlink:href="#i-grid" transform="translate(330.8,532.81) scale(.55)"/><text x="463" y="540.51" class="main">stub + .smolmachine</text><text x="463" y="563.51" class="sub">portable artifact</text></g>
+    <g class="green"><rect class="node" x="327.5" y="673.01" width="229" height="76" rx="14"/><circle class="well" cx="358.5" cy="711.01" r="20"/><use xlink:href="#i-check" transform="translate(345.3,697.81) scale(.55)"/><text x="463" y="705.51" class="main">identical machine</text><text x="463" y="728.51" class="sub">anywhere</text></g>
+    <g class="violet"><rect class="pill" x="626.16" y="218" width="127" height="51" rx="10"/><text x="689.66" y="238.6" class="badge">host does the</text><text x="689.66" y="259.6" class="badge">compute</text></g>
+    <g class="gray"><rect class="pill" x="316.21" y="451" width="65" height="30" rx="10"/><text x="348.71" y="471.6" class="badge">fork()</text></g>
+    <g class="gray"><rect class="pill" x="441.43" y="451" width="81" height="30" rx="10"/><text x="481.93" y="471.6" class="badge">pack.py</text></g>
+    <g class="gray"><rect class="pill" x="446" y="616.01" width="126" height="30" rx="10"/><text x="509" y="636.61" class="badge">create --from</text></g>
+  </g>
+</svg>

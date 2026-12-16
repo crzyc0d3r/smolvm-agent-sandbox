@@ -1,4 +1,4 @@
-# smolvm-agent-sandbox
+# SmolVM agent sandbox
 
 Agent sandboxing has a trilemma. Teams running LLM agents at scale need all
 three of these at once, and until recently no single open-source runtime
@@ -36,28 +36,7 @@ This repo gives you both halves of that story:
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    subgraph host["host machine"]
-        DRV["GPU drivers\n(Vulkan stack / NVIDIA)"]
-        STORE["named-machine store\n(state/*.json)"]
-    end
-
-    CLI["cli.py\n(machine run/create/start/exec/fork, pack create)"]
-    CLI --> MGR["manager.py\npersistence"] --> STORE
-    CLI --> VM
-
-    subgraph VM["MicroVM (machine.py) — own kernel per VM"]
-        FS["private filesystem"]
-        NET["network.py\ndefault deny + allow-list"]
-        GPU["gpu.py\n--gpu | --cuda modes"]
-    end
-    GPU -. host does the compute .-> DRV
-
-    VM -- "fork()" --> VM2["independent copy\n(new kernel, same state)"]
-    VM -- "pack.py" --> ART["stub + .smolmachine\nportable artifact"]
-    ART -- "create --from" --> VM3["identical machine\nanywhere"]
-```
+![SmolVM agent sandbox · Architecture and data flow](docs/architecture.svg)
 
 ## Code map
 
